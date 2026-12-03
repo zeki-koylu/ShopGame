@@ -1,6 +1,6 @@
 # ShopGame
 
-I am writing a basic shop management game in C. Each day, customers visit the shop and make offers on the items — decide which deals to take and grow the business.
+I am writing a basic shop management game in C that runs in the terminal. Each day, customers visit the shop and make offers on the items — decide which deals to take and grow the business.
 
 ## Building
 Requires CMake and a C compiler.
