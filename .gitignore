@@ -1,0 +1,12 @@
+# CLion / CMake build output
+cmake-build-*/
+build/
+
+# IDE settings
+.idea/
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.out
