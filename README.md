@@ -15,8 +15,8 @@ Work in progress — actively being developed.
 
 ## Roadmap
 - [x] Customers visit each day and make offers on items
-- [ ] Inventory system for each bought or sold item
-- [ ] Rarity system for each type of item
+- [x] Inventory system for each bought or sold item
+- [x] Rarity system for each type of item
 - [ ] Condition system for each type of item
 - [ ] Different market values depending on the rarity and condition
 - [ ] Save / load system
