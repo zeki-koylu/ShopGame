@@ -13,9 +13,18 @@ Requires CMake and a C compiler.
 ## Status
 Work in progress — actively being developed.
 
+## Rules
+* You start with 200 coins and play for 10 days. The goal is to end with as much money as possible. In further progress, the goal may change.
+* Each day, a random number of sellers and customers visit your shop. Sellers offer you items to buy, and customers want to buy items — you can only sell items you have in stock.
+* Items come in three rarities — COMMON, UNCOMMON and RARE. Rarer items are worth more.
+* The game ends early if you have no money left at the end of a day.
+
+
 ## Roadmap
 - [x] Customers visit each day and make offers on items
 - [x] Inventory system for each bought or sold item
 - [x] Rarity system for each type of item
 - [ ] Condition system for each type of item
 - [ ] Different market values depending on the rarity and condition
+- [ ] More days to play
+- [ ] Save and load system

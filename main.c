@@ -546,44 +546,52 @@ int main(void) {
         int money = 200;
 
         for (dayNo = 1; dayNo <= 10; dayNo++) {
-            dayOpener(dayNo);
+            if (money <= 0) {
+                printf("You have lost all of ur money.\n");
+                printf("GAME OVER\n");
+                return 0;
 
-            bool isSeller;
-            player beginning = {200,0,0,0};
+            }else{
+                dayOpener(dayNo);
 
-            int noOfSellers = randomRange(1, 3);
-            int noOfCustomers = randomRange(1, 3);
+                bool isSeller;
+                player beginning = {200,0,0,0};
 
-            for (int sellerNo = 1; sellerNo <= noOfSellers; sellerNo++) {
-                printf("\nSeller No: %d\n", sellerNo);
-                printf("Money: %d\n", money);
+                int noOfSellers = randomRange(1, 3);
+                int noOfCustomers = randomRange(1, 3);
 
-                isSeller = true;
-                itemID = randomRange(1, 9);
-                marketAverage = sellerOffers(itemID);
-                upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
-                lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
-                upPriceRange       = marketAverage + (marketAverage * 35 / 100);
-                lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
+                for (int sellerNo = 1; sellerNo <= noOfSellers; sellerNo++) {
+                    printf("\nSeller No: %d\n", sellerNo);
+                    printf("Money: %d\n", money);
 
-                money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
+                    isSeller = true;
+                    itemID = randomRange(1, 9);
+                    marketAverage = sellerOffers(itemID);
+                    upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
+                    lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
+                    upPriceRange       = marketAverage + (marketAverage * 35 / 100);
+                    lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
+
+                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
+                }
+                isSeller = false;
+
+                for (int customerNo = 1; customerNo <= noOfCustomers; customerNo++) {
+                    printf("\nCustomer No: %d\n", customerNo);
+                    printf("Money: %d\n", money);
+
+                    itemID = randomRange(1, 9);
+                    marketAverage = customerOffers(itemID);
+                    upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
+                    lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
+                    upPriceRange       = marketAverage + (marketAverage * 35 / 100);
+                    lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
+
+                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
+                }
+                dayCloser(dayNo);
             }
-            isSeller = false;
-
-            for (int customerNo = 1; customerNo <= noOfCustomers; customerNo++) {
-                printf("\nCustomer No: %d\n", customerNo);
-                printf("Money: %d\n", money);
-                
-                itemID = randomRange(1, 9);
-                marketAverage = customerOffers(itemID);
-                upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
-                lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
-                upPriceRange       = marketAverage + (marketAverage * 35 / 100);
-                lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
-
-                money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
             }
-            dayCloser(dayNo);
-        }
+
         return 0;
 }
