@@ -26,5 +26,9 @@ Work in progress — actively being developed.
 - [x] Rarity system for each type of item
 - [ ] Condition system for each type of item
 - [ ] Different market values depending on the rarity and condition
-- [ ] More days to play. This means more than 10 days with different events/changes occurring during specific days or real life events.
+- [ ] More days to play. 
+- This means more than 10 days with different events/changes occurring during specific days or real life events.
+- [ ] Pause system.
+- The save and load system will be in this part. For now the save system works only in the very beginning of each day after the first day but it will be fixed to this 'menu' with the load system once it is done.
 - [ ] Save and load system
+- The save system is in the game but rn it only creates one save at a time. In further progress, It will be fixed. There is no load system yet.

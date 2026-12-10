@@ -13,6 +13,7 @@ typedef struct {
 }item;
 typedef struct {
     int money;
+    int dayNo;
     int amountOfAc;
     int amountOfBc;
     int amountOfCc;
@@ -40,10 +41,39 @@ int amountOfAc = 0, amountOfBc = 0, amountOfCc = 0;
 int amountOfAu = 0, amountOfBu = 0, amountOfCu = 0;
 int amountOfAr = 0, amountOfBr = 0, amountOfCr = 0;
 
-int dayOpener(int dayNo) {
+void saveGame(const player *state) {
+    FILE *f = fopen("save.dat","wb");
+    if (f) {
+        fwrite(state,sizeof(player),1,f);
+        fclose(f);
+        printf("Your game is successfully saved!\n");
+    }
+}
+bool loadGame(player *state) {
+    FILE *f = fopen("save.dat","rb");
+    if (!f) {
+        return false;
+    }
+    bool done = fread(state,sizeof(player),1,f) == 1;
+    fclose(f);
+    return done;
+}
+
+int dayOpener(int dayNo, player *state) {
     printf("\nDay %d\n",dayNo);
+    if (dayNo != 1) {
+        char saveChoice;
+
+        printf("Do you want to save ur game?(Y/N)");
+        scanf(" %c",&saveChoice);
+        saveChoice = toupper(saveChoice);
+        if (saveChoice == 'Y') {
+            saveGame(state);
+        }
+    }
     return 1;
 }
+
 int dayCloser(int dayNo) {
     printf("\nDay %d ends.\n",dayNo);
     dayNo += 1;
@@ -534,16 +564,16 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
 
 int main(void) {
         srand(time(NULL));
-
         int upClosePriceRange;
         int lowClosePriceRange;
         int upPriceRange;
         int lowPriceRange;
         int marketAverage;
         int itemID = 0;
-        int dayNo;
+        int dayNo = 1;
         int day[10];
         int money = 200;
+        player beginning = {200,dayNo,0,0,0,0,0,0,0,0};
 
         for (dayNo = 1; dayNo <= 10; dayNo++) {
             if (money <= 0) {
@@ -552,10 +582,20 @@ int main(void) {
                 return 0;
 
             }else{
-                dayOpener(dayNo);
+                beginning.dayNo = dayNo;
+                beginning.money = money;
+                beginning.amountOfAc = amountOfAc;
+                beginning.amountOfBc = amountOfBc;
+                beginning.amountOfCc = amountOfCc;
+                beginning.amountOfAu = amountOfAu;
+                beginning.amountOfBu = amountOfBu;
+                beginning.amountOfCu = amountOfCu;
+                beginning.amountOfAr = amountOfAr;
+                beginning.amountOfBr = amountOfBr;
+                beginning.amountOfCr = amountOfCr;
+                dayOpener(dayNo, &beginning);
 
                 bool isSeller;
-                player beginning = {200,0,0,0};
 
                 int noOfSellers = randomRange(1, 3);
                 int noOfCustomers = randomRange(1, 3);
