@@ -9,20 +9,20 @@ typedef struct {
     int itemID;
     char itemName[10];
     int marketAverage;
-    char rarity[10];
 }item;
+
+typedef struct {
+    bool common;
+    bool uncommon;
+    bool rare;
+}rarity;
+
 typedef struct {
     int money;
     int dayNo;
-    int amountOfAc;
-    int amountOfBc;
-    int amountOfCc;
-    int amountOfAu;
-    int amountOfBu;
-    int amountOfCu;
-    int amountOfAr;
-    int amountOfBr;
-    int amountOfCr;
+    int amountOfA;
+    int amountOfB;
+    int amountOfC;
 }player;
 
 /* A = Watches
@@ -33,21 +33,11 @@ typedef struct {
  *Uncommon = %35
  *Rare = %10 */
 
-static item Ac = {1,"Watch",100,"COMMON"};
-static item Bc = {2,"Poke Card",300, "COMMON"};
-static item Cc = {3, "Sword", 200, "COMMON"};
+static item A = {1,"Watch",100,};
+static item B = {2,"Poke Card",300, };
+static item C = {3, "Sword", 200, };
 
-static item Au = {4,"Watch",250,"UNCOMMON"};
-static item Bu = {5,"Poke Card",750, "UNCOMMON"};
-static item Cu = {6, "Sword", 450, "UNCOMMON"};
-
-static item Ar = {7,"Watch",500,"RARE"};
-static item Br = {8,"Poke Card",1250, "RARE"};
-static item Cr = {9, "Sword", 1000, "RARE"};
-
-int amountOfAc = 0, amountOfBc = 0, amountOfCc = 0;
-int amountOfAu = 0, amountOfBu = 0, amountOfCu = 0;
-int amountOfAr = 0, amountOfBr = 0, amountOfCr = 0;
+int amountOfA = 0, amountOfB = 0, amountOfC = 0;
 
 void saveGame(const player *state) {
     FILE *f = fopen("save.dat","wb");
@@ -74,6 +64,7 @@ int dayOpener(int dayNo, player *state) {
 
         printf("Do you want to save ur game?(Y/N)");
         scanf(" %c",&saveChoice);
+        while (getchar() != '\n');
         saveChoice = toupper(saveChoice);
         if (saveChoice == 'Y') {
             saveGame(state);
@@ -90,85 +81,74 @@ int dayCloser(int dayNo) {
 int randomRange(int min, int max) {
     return rand() % (max - min + 1) + min;
 }
-int rarityBasedRoll() {
-    int rarityBasedRoll = randomRange(1,100);
-    int itemID;
+rarity rarityBasedRoll() {
+    rarity itemRarity;
+    int roll = randomRange(1, 100);
 
-    if (rarityBasedRoll <= 55) {
-        itemID = randomRange(1,3);
-    }else if(rarityBasedRoll <= 90) {
-        itemID = randomRange(4,6);
-    }else {
-        itemID = randomRange(7,9);
+    if (roll <= 55) {
+        itemRarity.common = 1;
+        itemRarity.uncommon = itemRarity.rare = 0;
+    } else if (roll <= 90) {
+        itemRarity.uncommon = 1;
+        itemRarity.common = itemRarity.rare = 0;
+    } else {
+        itemRarity.rare = 1;
+        itemRarity.common = itemRarity.uncommon = 0;
     }
-    return itemID;
+    return itemRarity;
 }
 
+int marketAverageDecider( int itemID, rarity itemRarity,int multiplier) {
+    int marketAverage;
 
-int sellerOffers(int itemID) {
+    if (itemID == 1) {
+        marketAverage = A.marketAverage * multiplier;
+    }else if (itemID == 2) {
+        marketAverage = B.marketAverage * multiplier;
+    }else if (itemID == 3) {
+        marketAverage = C.marketAverage * multiplier;
+    }
+    return marketAverage;
+}
+
+int sellerOffers(int itemID, rarity itemRarity) {
     char itemName[10];
     int upClosePriceRange;
     int lowClosePriceRange;
     int upPriceRange;
     int lowPriceRange;
     int marketAverage;
-    char rarity[10];
-    char itemRarity[10];
 
-    switch (itemID) {
-        case 1:
-            marketAverage = Ac.marketAverage;
-            strcpy(itemName, Ac.itemName);
-            strcpy(itemRarity, Ac.rarity);
-            break;
-        case 2:
-            marketAverage = Bc.marketAverage;
-            strcpy(itemName, Bc.itemName);
-            strcpy(itemRarity, Bc.rarity);
-            break;
-        case 3:
-            marketAverage = Cc.marketAverage;
-            strcpy(itemName, Cc.itemName);
-            strcpy(itemRarity, Cc.rarity);
-            break;
-        case 4:
-            marketAverage = Au.marketAverage;
-            strcpy(itemName, Au.itemName);
-            strcpy(itemRarity, Au.rarity);
-            break;
-        case 5:
-            marketAverage = Bu.marketAverage;
-            strcpy(itemName, Bu.itemName);
-            strcpy(itemRarity, Bu.rarity);
-            break;
-        case 6:
-            marketAverage = Cu.marketAverage;
-            strcpy(itemName, Cu.itemName);
-            strcpy(itemRarity, Cu.rarity);
-            break;
-        case 7:
-            marketAverage = Ar.marketAverage;
-            strcpy(itemName, Ar.itemName);
-            strcpy(itemRarity, Ar.rarity);
-            break;
-        case 8:
-            marketAverage = Br.marketAverage;
-            strcpy(itemName, Br.itemName);
-            strcpy(itemRarity, Br.rarity);
-            break;
-        case 9:
-            marketAverage = Cr.marketAverage;
-            strcpy(itemName, Cr.itemName);
-            strcpy(itemRarity, Cr.rarity);
-            break;
+    if (itemRarity.common) {
+        marketAverage = marketAverageDecider(itemID, itemRarity, 1);
+    } else if (itemRarity.uncommon) {
+        marketAverage = marketAverageDecider(itemID, itemRarity, randomRange(2, 3));
+    } else {
+        marketAverage = marketAverageDecider(itemID, itemRarity, randomRange(3, 4));
+    }
+
+    if (itemID == 1) {
+        strcpy(itemName, A.itemName);
+    }else if (itemID == 2) {
+        strcpy(itemName, B.itemName);
+    }else if (itemID == 3) {
+        strcpy(itemName, C.itemName);
     }
 
     printf("\nItem: %s\n",itemName);
-    printf("It is a %s piece. \n",itemRarity);
+
+    if (itemRarity.common) {
+        printf("It is a COMMON piece.\n");
+    }else if (itemRarity.uncommon) {
+        printf("It is an UNCOMMON piece.\n");
+    }else if (itemRarity.rare) {
+        printf("It is a RARE piece.\n");
+    }
+
     printf("I want %d USD for that.\n", marketAverage);
     return marketAverage;
 }
-int customerOffers(int itemID) {
+int customerOffers(int itemID, rarity itemRarity) {
     char itemName[10];
     int upClosePriceRange;
     int lowClosePriceRange;
@@ -176,63 +156,38 @@ int customerOffers(int itemID) {
     int lowPriceRange;
     int marketAverage;
     char rarity[10];
-    char itemRarity[10];
 
-    switch (itemID) {
-        case 1:
-            marketAverage = Ac.marketAverage;
-            strcpy(itemName, Ac.itemName);
-            strcpy(itemRarity, Ac.rarity);
-            break;
-        case 2:
-            marketAverage = Bc.marketAverage;
-            strcpy(itemName, Bc.itemName);
-            strcpy(itemRarity, Bc.rarity);
-            break;
-        case 3:
-            marketAverage = Cc.marketAverage;
-            strcpy(itemName, Cc.itemName);
-            strcpy(itemRarity, Cc.rarity);
-            break;
-        case 4:
-            marketAverage = Au.marketAverage;
-            strcpy(itemName, Au.itemName);
-            strcpy(itemRarity, Au.rarity);
-            break;
-        case 5:
-            marketAverage = Bu.marketAverage;
-            strcpy(itemName, Bu.itemName);
-            strcpy(itemRarity, Bu.rarity);
-            break;
-        case 6:
-            marketAverage = Cu.marketAverage;
-            strcpy(itemName, Cu.itemName);
-            strcpy(itemRarity, Cu.rarity);
-            break;
-        case 7:
-            marketAverage = Ar.marketAverage;
-            strcpy(itemName, Ar.itemName);
-            strcpy(itemRarity, Ar.rarity);
-            break;
-        case 8:
-            marketAverage = Br.marketAverage;
-            strcpy(itemName, Br.itemName);
-            strcpy(itemRarity, Br.rarity);
-            break;
-        case 9:
-            marketAverage = Cr.marketAverage;
-            strcpy(itemName, Cr.itemName);
-            strcpy(itemRarity, Cr.rarity);
-            break;
+    if (itemRarity.common) {
+        marketAverage = marketAverageDecider(itemID, itemRarity, 1);
+    } else if (itemRarity.uncommon) {
+        marketAverage = marketAverageDecider(itemID, itemRarity, randomRange(2, 3));
+    } else {
+        marketAverage = marketAverageDecider(itemID, itemRarity, randomRange(3, 4));
+    }
+
+    if (itemID == 1) {
+        strcpy(itemName, A.itemName);
+    }else if (itemID == 2) {
+        strcpy(itemName, B.itemName);
+    }else if (itemID == 3) {
+        strcpy(itemName, C.itemName);
     }
 
     printf("\nItem: %s\n",itemName);
-    printf("It is a %s piece. \n",itemRarity);
+
+    if (itemRarity.common) {
+        printf("It is a COMMON piece.\n");
+    }else if (itemRarity.uncommon) {
+        printf("It is an UNCOMMON piece.\n");
+    }else if (itemRarity.rare) {
+        printf("It is a RARE piece.\n");
+    }
+
     printf("I can pay %d USD for that.\n", marketAverage);
     return marketAverage;
 }
 
-int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int lowClosePriceRange, bool isSeller, int money, int marketAverage, int itemID) {
+int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int lowClosePriceRange, bool isSeller, int money, int marketAverage, int itemID, item inventory) {
 
     char playersChoice;
     int playersOffer;
@@ -240,72 +195,41 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
     do {
         printf("Decision(Deal[D], Negotiation[N] or No Offer[R]:\n");
         scanf(" %c", &playersChoice);
+        while (getchar() != '\n');
         playersChoice = toupper(playersChoice);
 
         if (playersChoice == 'D') {
             printf("GOOD\n");
 
             if (isSeller == true) {
+                if (money < marketAverage) {
+                    printf("You don't have enough money!\n");
+                    return money;
+                }
                 money -= marketAverage;
 
                 switch (itemID) {
                     case 1:
-                        amountOfAc += 1;
+                        amountOfA += 1;
                         break;
                     case 2:
-                        amountOfBc += 1;
+                        amountOfB += 1;
                         break;
                     case 3:
-                        amountOfCc += 1;
-                        break;
-                    case 4:
-                        amountOfAu += 1;
-                        break;
-                    case 5:
-                        amountOfBu += 1;
-                        break;
-                    case 6:
-                        amountOfCu += 1;
-                        break;
-                    case 7:
-                        amountOfAr += 1;
-                        break;
-                    case 8:
-                        amountOfBr += 1;
-                        break;
-                    case 9:
-                        amountOfCr += 1;
+                        amountOfC += 1;
                         break;
                 }
             }else{
                 int currentItemAmount;
                 switch (itemID) {
                     case 1:
-                        currentItemAmount = amountOfAc;
+                        currentItemAmount = amountOfA;
                         break;
                     case 2:
-                        currentItemAmount = amountOfBc;
+                        currentItemAmount = amountOfB;
                         break;
                     case 3:
-                        currentItemAmount = amountOfCc;
-                        break;
-                    case 4:
-                        currentItemAmount = amountOfAu;
-                        break;
-                    case 5:
-                        currentItemAmount = amountOfBu;
-                        break;
-                    case 6:
-                        currentItemAmount = amountOfCu;
-                        break;
-                    case 7:
-                        currentItemAmount = amountOfAr;
-                        break;
-                    case 8:
-                        currentItemAmount = amountOfBr;
-                        break;
-                    case 9:
-                        currentItemAmount = amountOfCr;
+                        currentItemAmount = amountOfC;
                         break;
                 }
 
@@ -315,31 +239,13 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
                     money += marketAverage;
                     switch (itemID) {
                         case 1:
-                            amountOfAc -= 1;
+                            amountOfA -= 1;
                             break;
                         case 2:
-                            amountOfBc -= 1;
+                            amountOfB -= 1;
                             break;
                         case 3:
-                            amountOfCc -= 1;
-                            break;
-                        case 4:
-                            amountOfAu -= 1;
-                            break;
-                        case 5:
-                            amountOfBu -= 1;
-                            break;
-                        case 6:
-                            amountOfCu -= 1;
-                            break;
-                        case 7:
-                            amountOfAr -= 1;
-                            break;
-                        case 8:
-                            amountOfBr -= 1;
-                            break;
-                        case 9:
-                            amountOfCr -= 1;
+                            amountOfC -= 1;
                             break;
                     }
                 }
@@ -350,74 +256,49 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
             return money;
         }else if (playersChoice == 'N') {
             printf("What is ur offer?\n");
-            scanf(" %d", &playersOffer);
+
+            if (scanf(" %d", &playersOffer) != 1) {
+                while (getchar() != '\n');
+                printf("Please enter a number.\n");
+                continue;
+            }
+
+            while (getchar() != '\n');
 
             if (playersOffer <= upClosePriceRange && playersOffer >= lowClosePriceRange) {
                 printf("DEAL");
 
                 if (isSeller == true) {
+                    if (money < playersOffer) {
+                        printf("You don't have enough money!\n");
+                        return money;
+                    }
                     money -= playersOffer;
 
                     switch (itemID) {
                         case 1:
-                            amountOfAc += 1;
+                            amountOfA += 1;
                             break;
                         case 2:
-                            amountOfBc += 1;
+                            amountOfB += 1;
                             break;
                         case 3:
-                            amountOfCc += 1;
-                            break;
-                        case 4:
-                            amountOfAu += 1;
-                            break;
-                        case 5:
-                            amountOfBu += 1;
-                            break;
-                        case 6:
-                            amountOfCu += 1;
-                            break;
-                        case 7:
-                            amountOfAr += 1;
-                            break;
-                        case 8:
-                            amountOfBr += 1;
-                            break;
-                        case 9:
-                            amountOfCr += 1;
+                            amountOfC += 1;
                             break;
                     }
 
                 }else {
-
                     int currentItemAmount;
+
                 switch (itemID) {
                     case 1:
-                        currentItemAmount = amountOfAc;
+                        currentItemAmount = amountOfA;
                         break;
                     case 2:
-                        currentItemAmount = amountOfBc;
+                        currentItemAmount = amountOfB;
                         break;
                     case 3:
-                        currentItemAmount = amountOfCc;
-                        break;
-                    case 4:
-                        currentItemAmount = amountOfAu;
-                        break;
-                    case 5:
-                        currentItemAmount = amountOfBu;
-                        break;
-                    case 6:
-                        currentItemAmount = amountOfCu;
-                        break;
-                    case 7:
-                        currentItemAmount = amountOfAr;
-                        break;
-                    case 8:
-                        currentItemAmount = amountOfBr;
-                        break;
-                    case 9:
-                        currentItemAmount = amountOfCr;
+                        currentItemAmount = amountOfC;
                         break;
                 }
 
@@ -427,31 +308,13 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
                     money += playersOffer;
                     switch (itemID) {
                         case 1:
-                            currentItemAmount = amountOfAc;
+                            currentItemAmount = amountOfA;
                             break;
                         case 2:
-                            currentItemAmount = amountOfBc;
+                            currentItemAmount = amountOfB;
                             break;
                         case 3:
-                            currentItemAmount = amountOfCc;
-                            break;
-                        case 4:
-                            currentItemAmount = amountOfAu;
-                           break;
-                        case 5:
-                            currentItemAmount = amountOfBu;
-                            break;
-                        case 6:
-                            currentItemAmount = amountOfCu;
-                            break;
-                        case 7:
-                            currentItemAmount = amountOfAr;
-                            break;
-                        case 8:
-                            currentItemAmount = amountOfBr;
-                            break;
-                        case 9:
-                            currentItemAmount = amountOfCr;
+                            currentItemAmount = amountOfC;
                             break;
                     }
 
@@ -460,31 +323,13 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
                 }else{
                     switch (itemID) {
                         case 1:
-                            amountOfAc -= 1;
+                            amountOfA -= 1;
                             break;
                         case 2:
-                            amountOfBc -= 1;
+                            amountOfB -= 1;
                             break;
                         case 3:
-                            amountOfCc -= 1;
-                            break;
-                        case 4:
-                            amountOfAu -= 1;
-                            break;
-                        case 5:
-                            amountOfBu -= 1;
-                            break;
-                        case 6:
-                            amountOfCu -= 1;
-                            break;
-                        case 7:
-                            amountOfAr -= 1;
-                            break;
-                        case 8:
-                            amountOfBr -= 1;
-                            break;
-                        case 9:
-                            amountOfCr -= 1;
+                            amountOfC -= 1;
                             break;
                     }
                 }
@@ -492,75 +337,70 @@ int negotiation(int upPriceRange, int lowPriceRange, int upClosePriceRange, int 
                 }
                 return money;
             }else if (playersOffer <= upPriceRange && playersOffer >= lowPriceRange) {
-                int counterOffer = isSeller ? playersOffer + 10 : playersOffer - 10;
+                int counterOffer;
+
+                if (isSeller) {
+                    counterOffer = playersOffer + 10;
+                } else {
+                    counterOffer = playersOffer - 10;
+                }
+
                 printf("IDK, MAYBE %d? [Y/N]", counterOffer);
                 scanf(" %c", &playersChoice);
+                while (getchar() != '\n');
                 playersChoice = toupper(playersChoice);
                 switch (playersChoice) {
                     case 'Y':
                         printf("GOOD");
                         if (isSeller == true) {
+                            if (money < counterOffer) {
+                                printf("You don't have enough money!\n");
+                                return money;
+                            }
+
                             money -= counterOffer;
 
                             switch (itemID) {
                                 case 1:
-                                    amountOfAc += 1;
+                                    amountOfA += 1;
                                     break;
                                 case 2:
-                                    amountOfBc += 1;
+                                    amountOfB += 1;
                                     break;
                                 case 3:
-                                    amountOfCc += 1;
-                                    break;
-                                case 4:
-                                    amountOfAu += 1;
-                                    break;
-                                case 5:
-                                    amountOfBu += 1;
-                                    break;
-                                case 6:
-                                    amountOfCu += 1;
-                                    break;
-                                case 7:
-                                    amountOfAr += 1;
-                                    break;
-                                case 8:
-                                    amountOfBr += 1;
-                                    break;
-                                case 9:
-                                    amountOfCr += 1;
+                                    amountOfC += 1;
                                     break;
                             }
                         }else {
+                            int currentItemAmount = 0;
+
+                            switch (itemID) {
+                                case 1:
+                                    currentItemAmount = amountOfA;
+                                    break;
+                                case 2:
+                                    currentItemAmount = amountOfB;
+                                    break;
+                                case 3:
+                                    currentItemAmount = amountOfC;
+                                    break;
+                            }
+
+                            if (currentItemAmount == 0) {
+                                printf("NO ITEM ON THE STOCK\n");
+                                return money;
+                            }
                             money += counterOffer;
 
                             switch (itemID) {
                                 case 1:
-                                    amountOfAc -= 1;
+                                    amountOfA -= 1;
                                     break;
                                 case 2:
-                                    amountOfBc -= 1;
+                                    amountOfB -= 1;
                                     break;
                                 case 3:
-                                    amountOfCc -= 1;
-                                    break;
-                                case 4:
-                                    amountOfAu -= 1;
-                                    break;
-                                case 5:
-                                    amountOfBu -= 1;
-                                    break;
-                                case 6:
-                                    amountOfCu -= 1;
-                                    break;
-                                case 7:
-                                    amountOfAr -= 1;
-                                    break;
-                                case 8:
-                                    amountOfBr -= 1;
-                                    break;
-                                case 9:
-                                    amountOfCr -= 1;
+                                    amountOfC -= 1;
                                     break;
                             }
                         }
@@ -593,10 +433,13 @@ int main(void) {
         int dayNo = 1;
         int day[10];
         int money = 200;
-        player beginning = {200,dayNo,0,0,0,0,0,0,0,0};
+        player beginning = {200,dayNo,0,0,0};
+        rarity itemRarity;
+        item inventory;
+        itemRarity.common = itemRarity.uncommon = itemRarity.rare = 0;
 
         for (dayNo = 1; dayNo <= 10; dayNo++) {
-            if (money <= 0) {
+            if (money <= 0 && amountOfA + amountOfB + amountOfC == 0) {
                 printf("You have lost all of ur money.\n");
                 printf("GAME OVER\n");
                 return 0;
@@ -604,15 +447,9 @@ int main(void) {
             }else{
                 beginning.dayNo = dayNo;
                 beginning.money = money;
-                beginning.amountOfAc = amountOfAc;
-                beginning.amountOfBc = amountOfBc;
-                beginning.amountOfCc = amountOfCc;
-                beginning.amountOfAu = amountOfAu;
-                beginning.amountOfBu = amountOfBu;
-                beginning.amountOfCu = amountOfCu;
-                beginning.amountOfAr = amountOfAr;
-                beginning.amountOfBr = amountOfBr;
-                beginning.amountOfCr = amountOfCr;
+                beginning.amountOfA = amountOfA;
+                beginning.amountOfB = amountOfB;
+                beginning.amountOfC = amountOfC;
                 dayOpener(dayNo, &beginning);
 
                 bool isSeller;
@@ -625,14 +462,15 @@ int main(void) {
                     printf("Money: %d\n", money);
 
                     isSeller = true;
-                    itemID = rarityBasedRoll();
-                    marketAverage = sellerOffers(itemID);
+                    itemRarity = rarityBasedRoll();
+                    itemID = randomRange(1, 3);
+                    marketAverage = sellerOffers(itemID, itemRarity);
                     upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
                     lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
                     upPriceRange       = marketAverage + (marketAverage * 35 / 100);
                     lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
 
-                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
+                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID, inventory);
                 }
                 isSeller = false;
 
@@ -640,14 +478,15 @@ int main(void) {
                     printf("\nCustomer No: %d\n", customerNo);
                     printf("Money: %d\n", money);
 
-                    itemID = rarityBasedRoll();
-                    marketAverage = customerOffers(itemID);
+                    itemRarity = rarityBasedRoll();
+                    itemID = randomRange(1, 3);
+                    marketAverage = customerOffers(itemID, itemRarity);
                     upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
                     lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
                     upPriceRange       = marketAverage + (marketAverage * 35 / 100);
                     lowPriceRange      = marketAverage - (marketAverage * 35 / 100);
 
-                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID);
+                    money = negotiation(upPriceRange, lowPriceRange, upClosePriceRange, lowClosePriceRange, isSeller, money, marketAverage, itemID, inventory);
                 }
                 dayCloser(dayNo);
             }
