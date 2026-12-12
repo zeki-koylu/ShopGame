@@ -24,7 +24,7 @@ Work in progress — actively being developed.
 - [x] Customers visit each day and make offers on items
 - [x] Inventory system for each bought or sold item
 - [x] Rarity system for each type of item
-- [ ] Condition system for each type of item
+- [x] Condition system for each type of item
 - [ ] Different market values depending on the rarity and condition
 - [ ] More days to play. 
 - This means more than 10 days with different events/changes occurring during specific days or real life events.

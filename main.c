@@ -104,6 +104,7 @@ int rarityBasedRoll() {
     return itemID;
 }
 
+
 int sellerOffers(int itemID) {
     char itemName[10];
     int upClosePriceRange;
