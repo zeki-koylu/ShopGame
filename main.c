@@ -25,6 +25,14 @@ typedef struct {
     int amountOfCr;
 }player;
 
+/* A = Watches
+ * B = Poke Cards
+ * C = Swords */
+
+/*Common = %55
+ *Uncommon = %35
+ *Rare = %10 */
+
 static item Ac = {1,"Watch",100,"COMMON"};
 static item Bc = {2,"Poke Card",300, "COMMON"};
 static item Cc = {3, "Sword", 200, "COMMON"};
@@ -73,7 +81,6 @@ int dayOpener(int dayNo, player *state) {
     }
     return 1;
 }
-
 int dayCloser(int dayNo) {
     printf("\nDay %d ends.\n",dayNo);
     dayNo += 1;
@@ -82,6 +89,19 @@ int dayCloser(int dayNo) {
 
 int randomRange(int min, int max) {
     return rand() % (max - min + 1) + min;
+}
+int rarityBasedRoll() {
+    int rarityBasedRoll = randomRange(1,100);
+    int itemID;
+
+    if (rarityBasedRoll <= 55) {
+        itemID = randomRange(1,3);
+    }else if(rarityBasedRoll <= 90) {
+        itemID = randomRange(4,6);
+    }else {
+        itemID = randomRange(7,9);
+    }
+    return itemID;
 }
 
 int sellerOffers(int itemID) {
@@ -147,7 +167,6 @@ int sellerOffers(int itemID) {
     printf("I want %d USD for that.\n", marketAverage);
     return marketAverage;
 }
-
 int customerOffers(int itemID) {
     char itemName[10];
     int upClosePriceRange;
@@ -605,7 +624,7 @@ int main(void) {
                     printf("Money: %d\n", money);
 
                     isSeller = true;
-                    itemID = randomRange(1, 9);
+                    itemID = rarityBasedRoll();
                     marketAverage = sellerOffers(itemID);
                     upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
                     lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
@@ -620,7 +639,7 @@ int main(void) {
                     printf("\nCustomer No: %d\n", customerNo);
                     printf("Money: %d\n", money);
 
-                    itemID = randomRange(1, 9);
+                    itemID = rarityBasedRoll();
                     marketAverage = customerOffers(itemID);
                     upClosePriceRange  = marketAverage + (marketAverage * 20 / 100);
                     lowClosePriceRange = marketAverage - (marketAverage * 20 / 100);
@@ -631,7 +650,6 @@ int main(void) {
                 }
                 dayCloser(dayNo);
             }
-            }
-
+        }
         return 0;
 }
