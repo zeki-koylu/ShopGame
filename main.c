@@ -4,6 +4,7 @@
 #include <time.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
 
 typedef struct {
     int itemID;
@@ -39,6 +40,7 @@ static item C = {3, "Sword", 200, };
 
 int amountOfA = 0, amountOfB = 0, amountOfC = 0;
 
+
 void saveGame(const player *state) {
     FILE *f = fopen("save.dat","wb");
     if (f) {
@@ -55,6 +57,35 @@ bool loadGame(player *state) {
     bool done = fread(state,sizeof(player),1,f) == 1;
     fclose(f);
     return done;
+}
+
+int intro(player *state) {
+    char decisionIntro[10];
+
+    printf("Welcome to the Shop Game!\n\n");
+
+    do{
+        printf("To load a game, type: LOAD\nTo start a new game, type: PLAY\n");
+        printf(">> ");
+        scanf("%9s", decisionIntro);
+        while (getchar() != '\n');
+
+        for (int i = 0; decisionIntro[i] != '\0'; i++) {
+            decisionIntro[i] = toupper(decisionIntro[i]);
+        }
+
+        if (strcmp(decisionIntro, "LOAD") == 0) {
+            if (loadGame(state)) {
+                printf("The game is successfully loaded.\nDay: %d\n Money: %d", state->dayNo, state->money);
+                sleep(3);
+                return 1;
+            }else {
+                printf("No game file found.\n");
+            }
+        }else if(strcmp(decisionIntro, "PLAY") == 0) {
+            return 0;
+        }
+    }while (1);
 }
 
 int dayOpener(int dayNo, player *state) {
@@ -437,6 +468,7 @@ int main(void) {
         rarity itemRarity;
         item inventory;
         itemRarity.common = itemRarity.uncommon = itemRarity.rare = 0;
+        intro(&beginning);
 
         for (dayNo = 1; dayNo <= 10; dayNo++) {
             if (money <= 0 && amountOfA + amountOfB + amountOfC == 0) {
